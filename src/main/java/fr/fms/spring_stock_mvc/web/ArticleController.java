@@ -1,0 +1,93 @@
+package fr.fms.spring_stock_mvc.web;
+
+import fr.fms.spring_stock_mvc.entities.Article;
+import fr.fms.spring_stock_mvc.entities.Category;
+import fr.fms.spring_stock_mvc.services.ArticleService;
+import fr.fms.spring_stock_mvc.services.CategoryService;
+import jakarta.validation.Valid;
+
+import java.util.List;
+
+import org.springframework.data.domain.Page;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+public class ArticleController {
+	
+	private final ArticleService articleService;
+	private final CategoryService categoryService;
+	
+	public ArticleController(ArticleService articleService, CategoryService categoryService) {
+		this.articleService = articleService;
+		this.categoryService = categoryService;
+	}
+	
+	@GetMapping("/index")
+	public String index(Model model, 
+						@RequestParam(name="page", defaultValue = "0")int page,
+						@RequestParam(name="keyword", defaultValue = "")String keyword,
+						@RequestParam(name="categoryId", defaultValue = "0")long categoryId) {
+		Page<Article> articles;
+		Category category = categoryService.getCategory(categoryId);
+		
+		if (category == null) {
+			articles = articleService.searchArticles(keyword,page, 5);
+		}
+		else { 
+			articles = articleService.searchArticlesByCategory(category, keyword, page, 5); 
+		}
+		
+		List<Category> categories = categoryService.getCategories();
+		
+		model.addAttribute("listArticle", articles);
+		model.addAttribute("listCategory", categories);
+		model.addAttribute("keyword", keyword);
+		model.addAttribute("categoryId", categoryId);
+		
+		return "articles";
+	}
+	
+	@PostMapping("/delete")
+	public String deleteArticle(@RequestParam("id") Long id,
+								@RequestParam(name="page", defaultValue = "0")int page,
+								@RequestParam(name="keyword", defaultValue = "")String keyword,
+								RedirectAttributes redirectAttributes) {
+		articleService.deleteArticle(id);
+		
+		redirectAttributes.addAttribute("page", page);
+		redirectAttributes.addAttribute("keyword", keyword);
+		
+		return "redirect:/index";
+	}
+	
+	@GetMapping("/article")
+	public String article(Model model) {
+		
+		model.addAttribute("article", new Article());
+		model.addAttribute("listCategory", categoryService.getCategories());
+		return "article";
+	}
+	
+	@PostMapping("/save")
+	public String saveArticle(
+	        @ModelAttribute("article") @Valid Article article,
+	        BindingResult bindingResult,
+	        Model model) {
+
+	    if (bindingResult.hasErrors()) {
+	        model.addAttribute("listCategory", categoryService.getCategories());
+	        return "article";
+	    }
+
+	    articleService.saveArticle(article);
+
+	    return "redirect:/index";
+	}
+}
