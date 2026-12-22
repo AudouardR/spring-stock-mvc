@@ -32,18 +32,18 @@ public class SpringStockMvcApplication implements CommandLineRunner {
     	Category console = categoryRepository.save(new Category("Console"));
     	Category laptop = categoryRepository.save(new Category("Laptop"));
 
-        articleRepository.save(new Article("GalaxyS42", "Samsung", 1000, smartphone));
-        articleRepository.save(new Article("iPhone 28,5 Perfect Pro Max Super", "Apple", 1000, smartphone));
-        articleRepository.save(new Article("iPhone 17", "Apple", 1200, smartphone));
-        articleRepository.save(new Article("R510", "Asus", 2000, laptop));
-        articleRepository.save(new Article("MacBook Air", "Apple", 2500, laptop));
-        articleRepository.save(new Article("Xbox One", "Microsoft", 400, console));
-        articleRepository.save(new Article("Nintendo Switch 2", "Nintendo", 450, console));
-        articleRepository.save(new Article("Meta Quest 3S 128 Go", "Meta", 450, autres));
-        articleRepository.save(new Article("Samsung S8", "Samsung", 1500, smartphone));
-        articleRepository.save(new Article("iPhone 10", "Apple", 500, smartphone));
-        articleRepository.save(new Article("PlayStation 5", "Sony", 600, console));
-        articleRepository.save(new Article("Xbox 360", "Microsoft", 300, console));
+        articleRepository.save(new Article(0, "GalaxyS42", "Samsung", 1000, smartphone));
+        articleRepository.save(new Article(0, "iPhone 28,5 Perfect Pro Max Super", "Apple", 1000, smartphone));
+        articleRepository.save(new Article(0, "iPhone 17", "Apple", 1200, smartphone));
+        articleRepository.save(new Article(0, "R510", "Asus", 2000, laptop));
+        articleRepository.save(new Article(0, "MacBook Air", "Apple", 2500, laptop));
+        articleRepository.save(new Article(0, "Xbox One", "Microsoft", 400, console));
+        articleRepository.save(new Article(0, "Nintendo Switch 2", "Nintendo", 450, console));
+        articleRepository.save(new Article(0, "Meta Quest 3S 128 Go", "Meta", 450, autres));
+        articleRepository.save(new Article(0, "Samsung S8", "Samsung", 1500, smartphone));
+        articleRepository.save(new Article(0, "iPhone 10", "Apple", 500, smartphone));
+        articleRepository.save(new Article(0, "PlayStation 5", "Sony", 600, console));
+        articleRepository.save(new Article(0, "Xbox 360", "Microsoft", 300, console));
 
     }
     

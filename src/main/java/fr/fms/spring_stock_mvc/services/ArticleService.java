@@ -1,8 +1,6 @@
 
 package fr.fms.spring_stock_mvc.services;
 
-import java.util.List;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -20,6 +18,10 @@ public class ArticleService {
     public ArticleService(ArticleRepository articleRepository) {
         this.articleRepository = articleRepository;
     }
+    
+	public Article findById(Long id) {
+		return articleRepository.findById(id).orElse(null);
+	}
 
     public Page<Article> getArticlesByPage(int page, int size) {
         return articleRepository.findAll(PageRequest.of(page, size, Sort.by("id")));
@@ -32,10 +34,6 @@ public class ArticleService {
     public Page<Article> searchArticlesByCategory(Category category, String keyword, int page, int size) {
     	return articleRepository.findByCategoryAndNameContains(category, keyword, PageRequest.of(page, size, Sort.by("id")));
     }
-    
-    public Article getArticle(Long id) {
-        return articleRepository.findById(id).orElse(null);
-    }
 
     public Article saveArticle(Article article) {
         return articleRepository.save(article);
@@ -45,3 +43,4 @@ public class ArticleService {
         articleRepository.deleteById(id);
     }
 }
+

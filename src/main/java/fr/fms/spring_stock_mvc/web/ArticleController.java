@@ -68,9 +68,22 @@ public class ArticleController {
 	}
 	
 	@GetMapping("/article")
-	public String article(Model model) {
+	public String article(Model model,
+						  @RequestParam(name="id", required = false) Long id) {
 		
-		model.addAttribute("article", new Article());
+		Article article;
+		if (id == null) {
+			article = new Article();
+		}
+		else {
+			article = articleService.findById(id);
+			
+			if (article == null) {
+				return "redirect:/index";
+			}
+		}
+		
+		model.addAttribute("article", article);
 		model.addAttribute("listCategory", categoryService.getCategories());
 		return "article";
 	}
@@ -79,14 +92,23 @@ public class ArticleController {
 	public String saveArticle(
 	        @ModelAttribute("article") @Valid Article article,
 	        BindingResult bindingResult,
+	        RedirectAttributes redirectAttributes,
 	        Model model) {
 
+		System.out.println("ID reçu : " + article.getId());
+	    System.out.println("Article reçu : " + article);
+		
 	    if (bindingResult.hasErrors()) {
 	        model.addAttribute("listCategory", categoryService.getCategories());
 	        return "article";
 	    }
 
 	    articleService.saveArticle(article);
+	    
+	    redirectAttributes.addFlashAttribute(
+		        "sauvegarde",
+		        "Article " + article.getName() + " sauvegardé !"
+		    );
 
 	    return "redirect:/index";
 	}
