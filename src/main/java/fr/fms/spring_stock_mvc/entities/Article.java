@@ -20,7 +20,7 @@ import lombok.ToString;
 @Getter @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@ToString
+@ToString(exclude = "category")
 public class Article {
 	@Id @GeneratedValue(strategy = GenerationType.IDENTITY)
 	private long id;
@@ -40,9 +40,8 @@ public class Article {
 	@NotNull(message = "Veuillez sélectionner une catégorie")
 	private Category category;
 	
-	//public Article() {} 
+	private boolean isInCart = false;
 	
-	/*
 	public Article(String name, String brand, double price, Category category) {
 		this.name = name;
 		this.brand = brand;
@@ -50,49 +49,4 @@ public class Article {
 		this.category = category;
 	}
 	
-	public long getId() {
-		return id;
-	}
-	
-	public String getName() {
-		return name;
-	}
-	
-	public String getBrand() {
-		return brand;
-	}
-	
-	public double getPrice() {
-		return price;
-	}
-	
-	public Category getCategory() {
-		return category;
-	}
-	
-	public void setId(long id) {
-		this.id = id;
-	}
-	
-	public void setName(String name) {
-		this.name = name;
-	}
-	
-	public void setBrand(String brand) {
-		this.brand = brand;
-	}
-	
-	public void setPrice(double price) {
-		this.price = price;
-	}
-	
-	public void setCategory(Category category) {
-		this.category = category;
-	}
-	
-	@Override
-	public String toString() {
-		return "[Article numéro " + id + "; " + name + "; " + brand + "; " + price + "€; " + category.getName() + "]";
-	}
-	*/
 }

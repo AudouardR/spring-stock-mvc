@@ -74,18 +74,38 @@
 						<td>
 							
 							<div class="d-flex gap-2">
-								<div class="mr-2">
-									<a th:href="@{/article(id=${article.id})}" class="btn btn-sm btn-primary">
-										Modifier
-									</a>
-								</div>
+								<form th:if="${!article.isInCart}" th:action="@{/add}" method="post" class="mr-2">
+									<input type="hidden" name="id" th:value="${article.id}">
+									<input type="hidden" name="page" th:value="${listArticle.number}">
+									<input type="hidden" name="keyword" th:value="${keyword}">
+									<button type="submit" class="btn btn-sm btn-link link-primary link-offset-2">
+										<img th:src="@{${svgPathCart}}" alt="Cart" width="12" height="12"> Ajouter au panier
+									</button>
+								</form>
 								
-								<form th:action="@{/delete}" method="post">
+								<form th:if="${article.isInCart}" th:action="@{/remove}" method="post" class="mr-2">
+									<input type="hidden" name="id" th:value="${article.id}">
+									<input type="hidden" name="page" th:value="${listArticle.number}">
+									<input type="hidden" name="keyword" th:value="${keyword}">
+									<button type="submit" class="btn btn-sm btn-link link-danger link-offset-2">
+										<img th:src="@{${svgPathCart}}" alt="Cart" width="12" height="12"> Retirer du panier
+									</button>
+								</form>
+								
+								<form th:action="@{/delete}" method="post" class="mr-2">
 									<input type="hidden" name="id" th:value="${article.id}">
 									<input type="hidden" name="page" th:value="${listArticle.number}">
 									<input type="hidden" name="keyword" th:value="${keyword}">
 									<button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
 								</form>
+								
+								<div>
+									<a th:href="@{/article(id=${article.id})}" class="btn btn-sm btn-info">
+										Modifier
+									</a>
+								</div>
+								
+								
 							</div>
 					
 						</td>

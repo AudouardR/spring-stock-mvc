@@ -54,12 +54,17 @@
 
 	    <div class="invalid-feedback" th:errors="*{category}"></div>
 	</div>
-	<button type="submit" class="btn btn-primary">
+
+	<button type="submit" class="btn btn-primary mr-2">
 		Enregistrer
 	</button>
+	
+	<a class="btn btn-secondary" th:href="@{/index}">
+		Retour
+	</a>
 
 </form>
-	
+
 </main>
 
 </body>

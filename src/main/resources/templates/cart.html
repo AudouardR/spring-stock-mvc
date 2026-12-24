@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+				xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+				layout:decorate="~{layout}">
+<head>
+	<title>Mon panier</title>
+</head>
+
+<body>
+
+<main layout:fragment="content">
+	
+<div class="container mt-4">
+	
+	<div class="card border-primary">
+		
+		<div class="card-header bg-primary text-white">
+			Mon panier
+		</div>
+		
+		<div class="card-body">	
+			
+			<div th:if="${sauvegarde}" th:text="${sauvegarde}" class="alert alert-success" role="alert"></div>
+			
+			<p th:if="${#lists.isEmpty(myCart.content)}">Votre panier est vide.</p>
+			
+			<table th:if="${!#lists.isEmpty(myCart.content)}" class="table table-striped table-hover">
+				
+				<thead>
+					<tr>
+						<th>ID</th>
+						<th>Nom</th>
+						<th>Marque</th>
+						<th>Catégorie</th>
+						<th>Prix</th>
+						<th>Actions</th>
+					</tr>
+				</thead>
+				
+				<tbody>
+					<tr th:each="article : ${myCart.content}">
+						<td th:text="${article.id}"></td>
+						<td th:text="${article.name}"></td>
+						<td th:text="${article.brand}"></td>
+						<td th:text="${article.category.name}"></td>
+						<td th:text="${article.price}"></td>
+						<td>
+							
+							<div class="d-flex gap-2">
+								
+								<form th:action="@{/remove}" method="post" class="mr-2">
+									<input type="hidden" name="id" th:value="${article.id}">
+									<input type="hidden" name="page" th:value="${myCart.number}">
+									<input type="hidden" name="route" value="cart">
+									<button type="submit" class="btn btn-sm btn-link link-danger link-offset-2">
+										<span>
+											<img th:src="@{${svgPathCart}}" alt="Cart" width="12" height="12">
+										</span> Retirer du panier
+									</button>
+								</form>
+								
+							</div>
+					
+						</td>
+					</tr>
+				</tbody>
+				
+			</table>
+			
+			<nav th:if="${myCart.totalPages > 0}">
+				<ul class="pagination">
+					<li class="page-item"
+						th:each="i : ${#numbers.sequence(0, myCart.totalPages - 1)}"
+						th:classappend="${i == myCart.number} ? 'active' : ''">
+						
+						<a class="page-link"
+							th:href="@{/cart(page=${i})}"
+							th:text="${i + 1}">
+						</a>
+					</li>
+				</ul>
+			</nav>
+			
+			<div>
+				Prix total : <span th:text="${totalPrice}"></span> €
+			</div>
+			
+			<ul class="nav navbar-nav mt-4">
+				<li class="active"><a th:href="@{/index}">Retour à l'accueil</a></li>
+			</ul>
+			
+		</div>
+		
+		
+		
+	</div>
+	
+</div>
+
+</main>
+
+</body>
+</html>

@@ -50,8 +50,21 @@ public class ArticleController {
 		model.addAttribute("listCategory", categories);
 		model.addAttribute("keyword", keyword);
 		model.addAttribute("categoryId", categoryId);
+		model.addAttribute("svgPathCart", "/icons/cart.svg");
 		
 		return "articles";
+	}
+	
+	@GetMapping("/cart")
+	public String cart(Model model, 
+					   @RequestParam(name="page", defaultValue = "0")int page) {
+		
+		Page<Article> cart = articleService.getArticlesFromCart(page, 5);
+		
+		model.addAttribute("myCart", cart);
+		model.addAttribute("totalPrice", articleService.getTotalCartPrice());
+		
+		return "cart";
 	}
 	
 	@PostMapping("/delete")
@@ -59,12 +72,73 @@ public class ArticleController {
 								@RequestParam(name="page", defaultValue = "0")int page,
 								@RequestParam(name="keyword", defaultValue = "")String keyword,
 								RedirectAttributes redirectAttributes) {
-		articleService.deleteArticle(id);
+
+		if (articleService.findById(id) != null) {
+			articleService.deleteArticle(id);
+			
+			if (articleService.findById(id) == null) {
+				redirectAttributes.addFlashAttribute(
+		        	"sauvegarde",
+		        	"Article supprimé !"
+		        );
+			}
+		}
 		
 		redirectAttributes.addAttribute("page", page);
 		redirectAttributes.addAttribute("keyword", keyword);
 		
 		return "redirect:/index";
+	}
+	
+	@PostMapping("/add")
+	public String addToCart(@RequestParam("id") Long id,
+							@RequestParam(name="page", defaultValue = "0")int page,
+							@RequestParam(name="keyword", defaultValue = "")String keyword,
+							RedirectAttributes redirectAttributes) {
+		Article article = articleService.findById(id);
+		
+		if (article != null) {
+            article.setInCart(true);
+            articleService.saveArticle(article);
+            
+            if (article.isInCart()) {
+	            redirectAttributes.addFlashAttribute(
+	        	    "sauvegarde",
+	        	    "Article " + article.getName() + " ajouté au panier !"
+	        	);
+            }
+        }
+		
+		redirectAttributes.addAttribute("page", page);
+		redirectAttributes.addAttribute("keyword", keyword);
+		return "redirect:/index";
+	}
+	
+	@PostMapping("/remove")
+	public String removeFromCart(@RequestParam("id") Long id,
+							@RequestParam(name="page", defaultValue = "0")int page,
+							@RequestParam(name="route", defaultValue = "index")String route,
+							@RequestParam(name="keyword", defaultValue = "")String keyword,
+							RedirectAttributes redirectAttributes) {
+		Article article = articleService.findById(id);
+		
+		if (article != null) {
+            article.setInCart(false);
+            articleService.saveArticle(article);
+            
+            if (!article.isInCart()) {
+	            redirectAttributes.addFlashAttribute(
+	        	    "sauvegarde",
+	        	    "Article " + article.getName() + " retiré du panier !"
+	        	);
+            }
+        }
+		
+		redirectAttributes.addAttribute("page", page);
+		if (route.equals("index")) {
+			redirectAttributes.addAttribute("keyword", keyword);
+		}
+		return "redirect:/" + route;
 	}
 	
 	@GetMapping("/article")
@@ -95,12 +169,18 @@ public class ArticleController {
 	        RedirectAttributes redirectAttributes,
 	        Model model) {
 
-		System.out.println("ID reçu : " + article.getId());
-	    System.out.println("Article reçu : " + article);
-		
 	    if (bindingResult.hasErrors()) {
 	        model.addAttribute("listCategory", categoryService.getCategories());
 	        return "article";
+	    }
+	    
+	    if (article.getId() != 0) {
+	        Article existingArticle =
+	                articleService.findById(article.getId());
+
+	        if (existingArticle != null) {
+	            article.setInCart(existingArticle.isInCart());
+	        }
 	    }
 
 	    articleService.saveArticle(article);

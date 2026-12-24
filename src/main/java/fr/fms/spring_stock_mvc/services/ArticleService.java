@@ -6,6 +6,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 import fr.fms.spring_stock_mvc.dao.ArticleRepository;
 import fr.fms.spring_stock_mvc.entities.Article;
 import fr.fms.spring_stock_mvc.entities.Category;
@@ -42,5 +44,19 @@ public class ArticleService {
     public void deleteArticle(Long id) {
         articleRepository.deleteById(id);
     }
+    
+    public List<Article> getArticlesFromCart() {
+		return articleRepository.findByIsInCart(true);
+	}
+
+	public Page<Article> getArticlesFromCart(int page, int size) {
+		return articleRepository.findByIsInCart(true, PageRequest.of(page, size, Sort.by("id")));
+	}
+	
+	public double getTotalCartPrice() {
+	    Double total = articleRepository.getTotalCartPrice();
+	    return total != null ? total : 0.0;
+	}
+    
 }
 
